@@ -57,8 +57,8 @@ export async function GET(request: NextRequest) {
 
   // set fields to get
   if (show) {
-    const splitTypes = show.split(',');
-    splitTypes?.forEach((item: string) => {
+    const fieldTypes = show.split(',');
+    fieldTypes?.forEach((item: string) => {
       projectionFilter.projection[item] = 1;
     });
   }
