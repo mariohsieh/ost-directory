@@ -1,19 +1,13 @@
-'use client';
+'use cache';
 
-import { useEffect, useState } from 'react';
-
-export default function Footer() {
-  const [currentYear, setCurrentYear] = useState<number | string>('');
-
-  useEffect(() => {
-    setCurrentYear(new Date().getFullYear());
-  }, []);
+export default async function Footer() {
+  const currentYear = new Date().getFullYear();
 
   return (
-    <footer className='bg-black text-gray-400 flex justify-center'>
-      <p className='text-sm' suppressHydrationWarning>
-        &copy; {currentYear} Omega Sigma Tau. All rights reserved.
-      </p>
+    <footer className='bg-black flex justify-center p-3'>
+      <h6 className='text-gray-400 text-sm font-extrabold'>
+        &copy; {currentYear} Omega Sigma Tau, all rights reserved.
+      </h6>
     </footer>
   );
 }

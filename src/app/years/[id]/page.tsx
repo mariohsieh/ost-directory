@@ -1,5 +1,3 @@
-export const instant = false;
-
 import { API_HISTORY_ENDPOINT } from '@/constants';
 import { PledgeClassType } from '@/types';
 
@@ -38,6 +36,8 @@ function displayPledgeClassInfo(pledgeYearData: PledgeClassType) {
     </ul>
   );
 }
+
+export const instant = false;
 
 export default async function SinglePledgeYearPage({
   params
