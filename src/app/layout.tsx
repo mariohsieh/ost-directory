@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import { Geist, Geist_Mono } from 'next/font/google';
+
 import '@/styles/globals.css';
+import StoreProvider from '@/store/store-provider';
 import MainFooter from '@/components/main-footer';
 
 const geistSans = Geist({
@@ -25,7 +27,9 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
       // className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className='flex flex-col'>
-        {children}
+        <StoreProvider>
+          {children}
+        </StoreProvider>
         <MainFooter></MainFooter>
       </body>
     </html>
