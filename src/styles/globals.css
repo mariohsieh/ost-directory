@@ -1,5 +1,5 @@
-@import "tailwindcss";
-@import "./reset.css";
+@import 'tailwindcss';
+@import './reset.css';
 
 :root {
   --background: #000000;
