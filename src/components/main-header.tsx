@@ -1,22 +1,23 @@
 'use client';
 
-import { useState } from 'react';
+import { useSearchParams, usePathname, useRouter } from 'next/navigation';
 import Image from 'next/image';
 import searchIcon from '../../public/search-icon.svg';
-import { getSearchResults } from '@/app/page';
 
 export default function MainHeader() {
-  const [searchName, setSearchName] = useState<string>('');
+  const searchParams = useSearchParams();
+  const pathname = usePathname();
+  const { replace } = useRouter();
 
-  function handleClick() {
-    setSearchName(searchName);
-    getSearchResults(searchName);
-  }
-
-  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    setSearchName(searchName);
-    getSearchResults(searchName);
+  function handleSearch(formData: FormData) {
+    const params = new URLSearchParams(searchParams);
+    const searchQuery = formData.get('searchQuery')?.toString();
+    if (searchQuery) {
+      params.set('query', searchQuery);
+    } else {
+      params.delete('query');
+    }
+    replace(`${pathname}?${params.toString()}`);
   }
 
   return (
@@ -28,9 +29,9 @@ export default function MainHeader() {
         </h2>
       </section>
       <section className=''>
-        <form className='flex' onSubmit={handleSubmit}>
-          <input className='border-none bg-white text-black text-2xl py-2 px-3 mr-3' type='search' name='searchName' value={searchName} onChange={(e) => setSearchName(e.target.value)} placeholder='Search by name' />
-          <button className='size-11 cursor-pointer border-none bg-blue-400 rounded-full flex items-center justify-center' type='button' onClick={handleClick}>
+        <form className='flex' action={handleSearch}>
+          <input className='border-none bg-white text-black text-2xl py-2 px-3 mr-3' type='search' name='searchQuery' defaultValue={searchParams.get('query')?.toString()} placeholder='Search by name' />
+          <button className='size-11 cursor-pointer border-none bg-blue-400 rounded-full flex items-center justify-center' type='submit'>
             <Image className='size-6' src={searchIcon} alt='search icon' />
           </button>
         </form>
@@ -41,3 +42,5 @@ export default function MainHeader() {
     </header>
   );
 }
+
+export const instant = false;
