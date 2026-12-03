@@ -1,7 +1,7 @@
 import { Suspense } from 'react';
 import { API_HISTORY_ENDPOINT } from '@/constants';
-import MainHeader from '@/components/main-header';
 import { PledgeClassType } from '@/types';
+import SearchInput from './search-input';
 
 interface SearchQueryType {
   query?: string;
@@ -58,16 +58,20 @@ async function SearchResults({
   }
 
   return (
-    <ul>
+    <ul className='flex flex-row'>
       {
-        combinedMembers.map(
-          (item: SearchResultDisplayType) => <li key={`${item.name}-${item.pledgeClass}`}>{item.name}</li>)
+        combinedMembers.map((item: SearchResultDisplayType) =>
+          <li key={`${item.name}-${item.pledgeClass}`}>
+            <h6>{item.name}</h6>
+            <p className='italic'>{`${item.year} - ${item.pledgeClass}`}</p>
+          </li>
+        )
       }
     </ul>
   );
 }
 
-export default async function Home(props: {
+export default async function SearchPage(props: {
   searchParams?: Promise<SearchQueryType>
 }) {
   let searchParams;
@@ -81,14 +85,12 @@ export default async function Home(props: {
   const query = searchParams?.query || '';
 
   return (
-    <div className='flex flex-col'>
-      <MainHeader></MainHeader>
-      <main className='min-h-screen flex-1 flex flex-col items-center justify-between bg-gray-900'>
-        <Suspense fallback={<></>}>
-          <SearchResults query={query}></SearchResults>
-        </Suspense>
+    <Suspense fallback={<></>}>
+      <main className='min-h-screen flex-1 flex flex-col justify-start bg-gray-900'>
+        <SearchInput></SearchInput>
+        <SearchResults query={query}></SearchResults>
       </main>
-    </div>
+    </Suspense>
   );
 }
 

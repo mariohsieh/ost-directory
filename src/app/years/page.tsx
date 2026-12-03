@@ -50,13 +50,13 @@ export default async function AllPledgeYearsPage() {
   }
 
   return (
-    <div className='flex flex-col'>
+    <main className='flex flex-col'>
       <header className='bg-black container flex items-center justify-between'>
         <h1>list of all pledge classes</h1>
       </header>
-      <main>
+      <section>
         { displayPledgeYears() }
-      </main>
-    </div>
+      </section>
+    </main>
   );
 }
