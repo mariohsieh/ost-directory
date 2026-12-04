@@ -1,3 +1,5 @@
+import Link from 'next/link';
+
 import { API_HISTORY_ENDPOINT } from '@/constants';
 
 interface PledgeClassDisplay {
@@ -23,6 +25,7 @@ async function getAllPledgeYears(): Promise<PledgeClassDisplay[]> {
     url,
     response: pledgeYears
   });
+
   return pledgeYears;
 }
 
@@ -42,7 +45,12 @@ export default async function AllPledgeYearsPage() {
         <ul>
           {
             pledgeYears.map((item: PledgeClassDisplay) =>
-            <li key={item.year}>{item.year}: {item.pledgeClass}</li>)
+              <li key={item.year}>
+                <Link href={`/years/${item.year}`}>
+                  {item.year}: {item.pledgeClass}
+                </Link>
+              </li>
+            )
           }
         </ul>
       );
@@ -50,13 +58,13 @@ export default async function AllPledgeYearsPage() {
   }
 
   return (
-    <div className='flex flex-col'>
-      <header className='bg-black container flex items-center justify-between'>
-        <h1>list of all pledge classes</h1>
+    <main className='min-h-screen bg-gray-900 flex flex-col'>
+      <header className='flex flex-col items-center justify-center'>
+        <h4>History</h4>
       </header>
-      <main>
+      <section>
         { displayPledgeYears() }
-      </main>
-    </div>
+      </section>
+    </main>
   );
 }
