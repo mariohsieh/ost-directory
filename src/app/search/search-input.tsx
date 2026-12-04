@@ -8,7 +8,7 @@ import {
 import Image from 'next/image';
 import searchIcon from '../../../public/search-icon.svg';
 
-export default function SearchInput() {
+function SearchInput() {
   const searchParams = useSearchParams();
   const pathname = usePathname();
   const { replace } = useRouter();
@@ -57,3 +57,5 @@ export default function SearchInput() {
     </article>
   );
 }
+
+export default SearchInput;

@@ -8,17 +8,26 @@ interface SearchQueryType {
   query?: string;
 }
 
+interface SearchPageParamsType {
+  searchParams?: Promise<SearchQueryType>
+}
+
 interface SearchResultDisplayType {
   name: string;
   pledgeClass: string;
   year: string;
 }
 
-async function SearchResults({
-  query
-}: {
-  query: string;
-}) {
+async function SearchResults({ searchParams }: SearchPageParamsType) {
+  let queryParams;
+
+  try {
+    queryParams = await searchParams;
+  } catch (err) {
+    console.log('search params error', err);
+  }
+
+  const query = queryParams?.query || '';
 
   if (!query) {
     return ('');
@@ -72,27 +81,15 @@ async function SearchResults({
   );
 }
 
-export default async function SearchPage(props: {
-  searchParams?: Promise<SearchQueryType>
-}) {
-  let searchParams;
-
-  try {
-    searchParams = await props.searchParams;
-  } catch (err) {
-    console.log('err', err);
-  }
-
-  const query = searchParams?.query || '';
-
+function SearchPage({ searchParams }: PageProps<'/search'>) {
   return (
     <Suspense fallback={<Loading></Loading>}>
       <main className='min-h-screen flex-1 flex flex-col justify-start bg-gray-900'>
         <SearchInput></SearchInput>
-        <SearchResults query={query}></SearchResults>
+        <SearchResults searchParams={ searchParams }></SearchResults>
       </main>
     </Suspense>
   );
 }
 
-export const instant = false;
+export default SearchPage;
