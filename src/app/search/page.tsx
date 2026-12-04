@@ -2,6 +2,7 @@ import { Suspense } from 'react';
 import { API_HISTORY_ENDPOINT } from '@/constants';
 import { PledgeClassType } from '@/types';
 import SearchInput from './search-input';
+import Loading from '@/app/loading';
 
 interface SearchQueryType {
   query?: string;
@@ -85,7 +86,7 @@ export default async function SearchPage(props: {
   const query = searchParams?.query || '';
 
   return (
-    <Suspense fallback={<></>}>
+    <Suspense fallback={<Loading></Loading>}>
       <main className='min-h-screen flex-1 flex flex-col justify-start bg-gray-900'>
         <SearchInput></SearchInput>
         <SearchResults query={query}></SearchResults>
