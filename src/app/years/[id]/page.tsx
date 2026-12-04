@@ -26,18 +26,18 @@ async function getPledgeYearData(year: string): Promise<PledgeClassType> {
 
 function displayPledgeClassInfo(pledgeYearData: PledgeClassType) {
   return (
-    <ul>
-      <li>Year: { pledgeYearData.year }</li>
-      <li>Name: { pledgeYearData.pledgeClass }</li>
-      <li>President: { pledgeYearData.president }</li>
-      <li>Pledge Mom: { pledgeYearData.pledgeMom }</li>
-      <li>Members: { pledgeYearData.members.map((item, index) => <div key={index}>{item.name}</div>) }
-      </li>
-    </ul>
+    <section>
+      <ul>
+        <li>Year: { pledgeYearData.year }</li>
+        <li>Name: { pledgeYearData.pledgeClass }</li>
+        <li>President: { pledgeYearData.president }</li>
+        <li>Pledge Mom: { pledgeYearData.pledgeMom }</li>
+        <li>Members: { pledgeYearData.members.map((item, index) => <div key={index}>{item.name}</div>) }
+        </li>
+      </ul>
+    </section>
   );
 }
-
-export const instant = false;
 
 export default async function SinglePledgeYearPage({
   params
@@ -56,14 +56,15 @@ export default async function SinglePledgeYearPage({
 
   if (pledgeYearData) {
     return (
-      <div className='flex flex-col'>
-        <header className='bg-black container flex items-center justify-between'>
-          <h1>pledge class: { pledgeYearData.pledgeClass }, pledge year: {pledgeYearData.year}</h1>
+      <main className='flex flex-col'>
+        <header className='container flex items-center justify-between'>
+          <h1>pledge class: {pledgeYearData.pledgeClass}, pledge year: {pledgeYearData.year}
+          </h1>
         </header>
-        <main className='flex-1'>
-          { displayPledgeClassInfo(pledgeYearData) }
-        </main>
-      </div>
+        {displayPledgeClassInfo(pledgeYearData)}
+      </main>
     );
   }
 }
+
+export const instant = false;
