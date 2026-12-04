@@ -1,7 +1,9 @@
 export default function Home() {
   return (
-    <main className='min-h-screen flex-1 flex flex-row bg-gray-900 justify-center'>
-      <h4>main page</h4>
+    <main className='min-h-screen bg-gray-900 flex flex-col items-center justify-start'>
+      <header className='flex flex-col items-center justify-center'>
+        <h4>Welcome</h4>
+      </header>
     </main>
   );
 }
