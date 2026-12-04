@@ -4,4 +4,4 @@ export default function Loading() {
       <h6>Loading...</h6>
     </main>
   );
-};
+}

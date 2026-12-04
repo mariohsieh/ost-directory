@@ -1,7 +1,11 @@
+import { Suspense } from 'react';
 import { API_HISTORY_ENDPOINT } from '@/constants';
 import { PledgeClassType } from '@/types';
+import Loading from '@/app/loading';
 
 async function getPledgeYearData(year: string): Promise<PledgeClassType> {
+  'use cache';
+
   const url = `${process.env.API_BASE_URL}${API_HISTORY_ENDPOINT}?range=${year}`;
   let pledgeYearData;
 
@@ -24,22 +28,7 @@ async function getPledgeYearData(year: string): Promise<PledgeClassType> {
   return pledgeYearData?.[0];
 }
 
-function displayPledgeClassInfo(pledgeYearData: PledgeClassType) {
-  return (
-    <section>
-      <ul>
-        <li>Year: { pledgeYearData.year }</li>
-        <li>Name: { pledgeYearData.pledgeClass }</li>
-        <li>President: { pledgeYearData.president }</li>
-        <li>Pledge Mom: { pledgeYearData.pledgeMom }</li>
-        <li>Members: { pledgeYearData.members.map((item, index) => <div key={index}>{item.name}</div>) }
-        </li>
-      </ul>
-    </section>
-  );
-}
-
-export default async function SinglePledgeYearPage({
+async function SinglePledgeYearDetails({
   params
 }: {
   params: Promise<{ id: string }>
@@ -54,17 +43,37 @@ export default async function SinglePledgeYearPage({
     console.log('err', err);
   }
 
-  if (pledgeYearData) {
-    return (
-      <main className='flex flex-col'>
-        <header className='container flex items-center justify-between'>
-          <h1>pledge class: {pledgeYearData.pledgeClass}, pledge year: {pledgeYearData.year}
-          </h1>
-        </header>
-        {displayPledgeClassInfo(pledgeYearData)}
-      </main>
-    );
+  if (!pledgeYearData) {
+    return;
   }
+
+  return (
+    <main className='min-h-screen bg-gray-900 flex flex-col'>
+      <header className='flex flex-col items-center justify-center'>
+        <h1>{pledgeYearData.year}: {pledgeYearData.pledgeClass}</h1>
+      </header>
+      <section>
+        <ul>
+          <li>Year: { pledgeYearData.year }</li>
+          <li>Name: { pledgeYearData.pledgeClass }</li>
+          <li>President: { pledgeYearData.president }</li>
+          <li>Pledge Mom: { pledgeYearData.pledgeMom }</li>
+          <li>Members: { pledgeYearData.members.map((item, index) => <div key={index}>{item.name}</div>) }
+          </li>
+        </ul>
+      </section>
+    </main>
+  );
 }
 
-export const instant = false;
+export default async function SinglePledgeYearPage({
+  params
+}: {
+  params: Promise<{ id: string }>
+}) {
+  return (
+    <Suspense fallback={<Loading></Loading>}>
+      <SinglePledgeYearDetails params={ params }></SinglePledgeYearDetails>
+    </Suspense>
+  );
+}
