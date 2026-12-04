@@ -66,10 +66,12 @@ async function SinglePledgeYearDetails({ params }: SinglePledgeYearParamsType) {
   );
 }
 
-export default async function SinglePledgeYearPage({ params }: PageProps<'/years/[id]'>) {
+function SinglePledgeYearPage({ params }: PageProps<'/years/[id]'>) {
   return (
     <Suspense fallback={<Loading></Loading>}>
       <SinglePledgeYearDetails params={ params }></SinglePledgeYearDetails>
     </Suspense>
   );
 }
+
+export default SinglePledgeYearPage;
