@@ -1,4 +1,5 @@
 import { Suspense } from 'react';
+import Link from 'next/link';
 
 import { API_HISTORY_ENDPOINT } from '@/constants';
 import { PledgeClassType } from '@/types';
@@ -78,8 +79,10 @@ async function SearchResults({ searchParams }: SearchPageParamsType) {
         {
           combinedMembers.map((item: SearchResultDisplayType) =>
             <li className='w-48 m-4' key={`${item.name}-${item.pledgeClass}`}>
-              <h6>{item.name}</h6>
-              <p className='italic'>{`${item.year} ${item.pledgeClass}`}</p>
+              <Link href={`/profile?name=${item.name}&year=${item.year}`}>
+                <h6>{item.name}</h6>
+                <p className='italic'>{`${item.year} ${item.pledgeClass}`}</p>
+              </Link>
             </li>
           )
         }
