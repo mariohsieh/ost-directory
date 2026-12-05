@@ -1,12 +1,15 @@
 'use client';
 
 import {
+  useEffect,
+  useState
+} from 'react';
+import {
   useSearchParams,
   usePathname,
   useRouter
 } from 'next/navigation';
 import Image from 'next/image';
-import { useEffect, useState } from 'react';
 
 import searchIcon from '../../../public/search-icon.svg';
 import { API_HISTORY_ENDPOINT } from '@/constants';
@@ -98,19 +101,19 @@ function SearchInput() {
         <h2 className='text-gray-400 tracking-widest'>MEMBER SEARCH</h2>
       </header>
       <form action={handleSearch} className='flex flex-row items-center'>
-        <section>
-          <input readOnly id='timeRange' name='timeRange' defaultValue={timeRange} className='bg-white text-black text-2xl text-center cursor-pointer py-2 px-3 mr-3 w-24' onClick={() => toggleDropdown()} />
-          <ul id='timeDropdown' className='search-dropdown absolute hidden'>
-            <li className='cursor-pointer text-center' onClick={() => setSearchTimeRange('')}>
-              &nbsp;-&nbsp;
+        <section className='mr-3'>
+          <input readOnly id='timeRange' name='timeRange' defaultValue={timeRange} className='bg-white text-black text-2xl text-center cursor-pointer py-2 px-3 w-24' onClick={() => toggleDropdown()} />
+          <ul id='timeDropdown' className='absolute bg-white text-black hidden text-xl'>
+            <li className='cursor-pointer text-center'>
+              <div className='cursor-pointer w-16 m-2' onClick={() => setSearchTimeRange('')}>&nbsp;-&nbsp;</div>
             </li>
             {
               Object.entries(pledgeYears).map(([decade, value]) => (
                 <li key={decade} className='flex flex-row'>
-                  <div className='cursor-pointer mr-2' onClick={() => setSearchTimeRange(decade)}>{decade}</div>
+                  <div className='cursor-pointer w-15 m-2' onClick={() => setSearchTimeRange(decade)}>{decade}</div>
                   {
                     value.map((year: string) =>
-                      <div key={year} className='mr-2 cursor-pointer' onClick={() => setSearchTimeRange(year)}>{year}</div>
+                      <div key={year} className='w-12 m-2 cursor-pointer' onClick={() => setSearchTimeRange(year)}>{year}</div>
                     )
                   }
                 </li>
@@ -118,24 +121,24 @@ function SearchInput() {
             }
           </ul>
         </section>
-        <section className='flex flex-row'>
+        <section className='flex flex-row mr-3'>
           <input className='border-none bg-white text-black text-2xl py-2 px-3 mr-3' type='search' name='searchName' defaultValue={searchName} placeholder='Search by name' />
           <button className='size-11 cursor-pointer border-none bg-blue-400 rounded-full flex items-center justify-center' type='submit'>
             <Image className='size-6' src={searchIcon} alt='search icon' />
           </button>
         </section>
-        <section className='flex flex-col'>
-          <label htmlFor=''>
-            <input type='checkbox' />
-            President
+        <section className='flex flex-col mr-3'>
+          <label htmlFor='president' className='flex flex-row items-center'>
+            <input type='checkbox' id='president' name='president' className='mr-2' />
+            <span>President</span>
           </label>
-          <label htmlFor=''>
-            <input type='checkbox' />
-            Pledge Mom
+          <label htmlFor='pledgeMom' className='flex flex-row items-center'>
+            <input type='checkbox' id='pledgeMom' name='pledgeMom' className='mr-2' />
+            <span>Pledge Mom</span>
           </label>
-          <label htmlFor=''>
-            <input type='checkbox' />
-            Pledge Captain
+          <label htmlFor='pledgeCaptain' className='flex flex-row items-center'>
+            <input type='checkbox' id='pledgeCaptain' name='pledgeCaptain' className='mr-2' />
+            <span>Pledge Captain</span>
           </label>
         </section>
       </form>

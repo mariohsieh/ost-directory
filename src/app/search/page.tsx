@@ -1,8 +1,9 @@
 import { Suspense } from 'react';
+
 import { API_HISTORY_ENDPOINT } from '@/constants';
 import { PledgeClassType } from '@/types';
-import SearchInput from './search-input';
 import Loading from '@/app/loading';
+import SearchInput from './search-input';
 
 interface SearchQueryType {
   name?: string;
@@ -72,23 +73,25 @@ async function SearchResults({ searchParams }: SearchPageParamsType) {
   }
 
   return (
-    <ul className='flex flex-row'>
-      {
-        combinedMembers.map((item: SearchResultDisplayType) =>
-          <li key={`${item.name}-${item.pledgeClass}`}>
-            <h6>{item.name}</h6>
-            <p className='italic'>{`${item.year} - ${item.pledgeClass}`}</p>
-          </li>
-        )
-      }
-    </ul>
+    <article>
+      <ul className='flex flex-row flex-wrap justify-stretch'>
+        {
+          combinedMembers.map((item: SearchResultDisplayType) =>
+            <li className='w-48 m-4' key={`${item.name}-${item.pledgeClass}`}>
+              <h6>{item.name}</h6>
+              <p className='italic'>{`${item.year} ${item.pledgeClass}`}</p>
+            </li>
+          )
+        }
+      </ul>
+    </article>
   );
 }
 
 function SearchPage({ searchParams }: PageProps<'/search'>) {
   return (
     <Suspense fallback={<Loading></Loading>}>
-      <main className='min-h-screen flex-1 flex flex-col justify-start bg-gray-900'>
+      <main className='min-h-screen flex-1 flex flex-col justify-start bg-gray-900 px-16'>
         <SearchInput></SearchInput>
         <SearchResults searchParams={ searchParams }></SearchResults>
       </main>
