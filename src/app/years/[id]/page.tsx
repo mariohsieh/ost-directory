@@ -3,6 +3,10 @@ import { API_HISTORY_ENDPOINT } from '@/constants';
 import { PledgeClassType } from '@/types';
 import Loading from '@/app/loading';
 
+interface SinglePledgeYearParamsType {
+  params: Promise<{ id: string }>;
+}
+
 async function getPledgeYearData(year: string): Promise<PledgeClassType> {
   'use cache';
 
@@ -28,11 +32,7 @@ async function getPledgeYearData(year: string): Promise<PledgeClassType> {
   return pledgeYearData?.[0];
 }
 
-async function SinglePledgeYearDetails({
-  params
-}: {
-  params: Promise<{ id: string }>
-}) {
+async function SinglePledgeYearDetails({ params }: SinglePledgeYearParamsType) {
   let pledgeYearData;
 
   try {
@@ -66,14 +66,12 @@ async function SinglePledgeYearDetails({
   );
 }
 
-export default async function SinglePledgeYearPage({
-  params
-}: {
-  params: Promise<{ id: string }>
-}) {
+function SinglePledgeYearPage({ params }: PageProps<'/years/[id]'>) {
   return (
     <Suspense fallback={<Loading></Loading>}>
       <SinglePledgeYearDetails params={ params }></SinglePledgeYearDetails>
     </Suspense>
   );
 }
+
+export default SinglePledgeYearPage;

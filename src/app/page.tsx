@@ -1,4 +1,4 @@
-export default function Home() {
+function Home() {
   return (
     <main className='min-h-screen bg-gray-900 flex flex-col items-center justify-start'>
       <header className='flex flex-col items-center justify-center'>
@@ -7,3 +7,5 @@ export default function Home() {
     </main>
   );
 }
+
+export default Home;

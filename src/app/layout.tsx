@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   description: 'Search for ΩΣΤ members and see their family tree',
 };
 
-export default function RootLayout({ children }: LayoutProps<'/'>) {
+function RootLayout({ children }: LayoutProps<'/'>) {
   return (
     <html lang='en' data-scroll-behavior='smooth'>
       <body className='flex flex-col'>
@@ -20,3 +20,5 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
     </html>
   );
 }
+
+export default RootLayout;

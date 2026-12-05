@@ -29,7 +29,7 @@ async function getAllPledgeYears(): Promise<PledgeClassDisplay[]> {
   return pledgeYears;
 }
 
-export default async function AllPledgeYearsPage() {
+async function AllPledgeYearsPage() {
   let pledgeYears: PledgeClassDisplay[];
 
   try {
@@ -68,3 +68,5 @@ export default async function AllPledgeYearsPage() {
     </main>
   );
 }
+
+export default AllPledgeYearsPage;

@@ -1,6 +1,6 @@
 import Link from 'next/link';
 
-export default function MainHeader() {
+function MainHeader() {
   return (
     <header className='flex flex-row items-center justify-between'>
       <section className='flex flex-row'>
@@ -15,3 +15,5 @@ export default function MainHeader() {
     </header>
   );
 }
+
+export default MainHeader;

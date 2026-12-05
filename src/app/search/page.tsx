@@ -1,11 +1,17 @@
 import { Suspense } from 'react';
+
 import { API_HISTORY_ENDPOINT } from '@/constants';
 import { PledgeClassType } from '@/types';
-import SearchInput from './search-input';
 import Loading from '@/app/loading';
+import SearchInput from './search-input';
 
 interface SearchQueryType {
-  query?: string;
+  name?: string;
+  range?: string;
+}
+
+interface SearchPageParamsType {
+  searchParams?: Promise<SearchQueryType>
 }
 
 interface SearchResultDisplayType {
@@ -14,23 +20,32 @@ interface SearchResultDisplayType {
   year: string;
 }
 
-async function SearchResults({
-  query
-}: {
-  query: string;
-}) {
+async function SearchResults({ searchParams }: SearchPageParamsType) {
+  let queryParams;
 
-  if (!query) {
-    return ('');
+  try {
+    queryParams = await searchParams;
+  } catch (err) {
+    console.log('search params error', err);
   }
 
-  const url = `${process.env.API_BASE_URL}${API_HISTORY_ENDPOINT}?name=${query}&type=year,pledgeClass,members`;
+  const searchName = queryParams?.name || '';
+  const timeRange = queryParams?.range || '';
+
+  if (!searchName && !timeRange) {
+    return;
+  }
+
+  const url = new URL(`${process.env.API_BASE_URL}${API_HISTORY_ENDPOINT}`);
+  url.searchParams.set('name', searchName);
+  url.searchParams.set('range', timeRange);
+  url.searchParams.set('type', 'members,pledgeClass,year');
+
   let combinedMembers: SearchResultDisplayType[] = [];
 
   try {
     const response = await fetch(url);
     const searchResults: PledgeClassType[] = await response.json();
-
 
     console.log('>>>>>>>>>>>>>>>>>>>>>>>> search results', {
       method: 'GET',
@@ -38,9 +53,8 @@ async function SearchResults({
       response: searchResults
     });
 
-
     searchResults.forEach((item) => {
-      const regExp = new RegExp(`^.*${query}.*$`, 'i');
+      const regExp = new RegExp(`^.*${searchName}.*$`, 'i');
       const formattedMembers = item.members
         .filter((member) => regExp.test(member.name))
         .map((member) => {
@@ -53,46 +67,36 @@ async function SearchResults({
       combinedMembers = combinedMembers.concat(formattedMembers);
     });
 
-    console.log(`debug: search results: ${query}`, combinedMembers);
+    console.log(`debug: search results`, combinedMembers);
   } catch (err) {
     console.log('err', err);
   }
 
   return (
-    <ul className='flex flex-row'>
-      {
-        combinedMembers.map((item: SearchResultDisplayType) =>
-          <li key={`${item.name}-${item.pledgeClass}`}>
-            <h6>{item.name}</h6>
-            <p className='italic'>{`${item.year} - ${item.pledgeClass}`}</p>
-          </li>
-        )
-      }
-    </ul>
+    <article>
+      <ul className='flex flex-row flex-wrap justify-stretch'>
+        {
+          combinedMembers.map((item: SearchResultDisplayType) =>
+            <li className='w-48 m-4' key={`${item.name}-${item.pledgeClass}`}>
+              <h6>{item.name}</h6>
+              <p className='italic'>{`${item.year} ${item.pledgeClass}`}</p>
+            </li>
+          )
+        }
+      </ul>
+    </article>
   );
 }
 
-export default async function SearchPage(props: {
-  searchParams?: Promise<SearchQueryType>
-}) {
-  let searchParams;
-
-  try {
-    searchParams = await props.searchParams;
-  } catch (err) {
-    console.log('err', err);
-  }
-
-  const query = searchParams?.query || '';
-
+function SearchPage({ searchParams }: PageProps<'/search'>) {
   return (
     <Suspense fallback={<Loading></Loading>}>
-      <main className='min-h-screen flex-1 flex flex-col justify-start bg-gray-900'>
+      <main className='min-h-screen flex-1 flex flex-col justify-start bg-gray-900 px-16'>
         <SearchInput></SearchInput>
-        <SearchResults query={query}></SearchResults>
+        <SearchResults searchParams={ searchParams }></SearchResults>
       </main>
     </Suspense>
   );
 }
 
-export const instant = false;
+export default SearchPage;
