@@ -5,7 +5,8 @@ import SearchInput from './search-input';
 import Loading from '@/app/loading';
 
 interface SearchQueryType {
-  query?: string;
+  name?: string;
+  range?: string;
 }
 
 interface SearchPageParamsType {
@@ -27,19 +28,23 @@ async function SearchResults({ searchParams }: SearchPageParamsType) {
     console.log('search params error', err);
   }
 
-  const query = queryParams?.query || '';
+  const searchName = queryParams?.name || '';
+  const timeRange = queryParams?.range || '';
 
-  if (!query) {
-    return ('');
+  if (!searchName && !timeRange) {
+    return;
   }
 
-  const url = `${process.env.API_BASE_URL}${API_HISTORY_ENDPOINT}?name=${query}&type=year,pledgeClass,members`;
+  const url = new URL(`${process.env.API_BASE_URL}${API_HISTORY_ENDPOINT}`);
+  url.searchParams.set('name', searchName);
+  url.searchParams.set('range', timeRange);
+  url.searchParams.set('type', 'members,pledgeClass,year');
+
   let combinedMembers: SearchResultDisplayType[] = [];
 
   try {
     const response = await fetch(url);
     const searchResults: PledgeClassType[] = await response.json();
-
 
     console.log('>>>>>>>>>>>>>>>>>>>>>>>> search results', {
       method: 'GET',
@@ -47,9 +52,8 @@ async function SearchResults({ searchParams }: SearchPageParamsType) {
       response: searchResults
     });
 
-
     searchResults.forEach((item) => {
-      const regExp = new RegExp(`^.*${query}.*$`, 'i');
+      const regExp = new RegExp(`^.*${searchName}.*$`, 'i');
       const formattedMembers = item.members
         .filter((member) => regExp.test(member.name))
         .map((member) => {
@@ -62,7 +66,7 @@ async function SearchResults({ searchParams }: SearchPageParamsType) {
       combinedMembers = combinedMembers.concat(formattedMembers);
     });
 
-    console.log(`debug: search results: ${query}`, combinedMembers);
+    console.log(`debug: search results`, combinedMembers);
   } catch (err) {
     console.log('err', err);
   }
