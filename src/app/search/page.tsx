@@ -34,7 +34,7 @@ async function SearchResults({ searchParams }: SearchPageParamsType) {
   const timeRange = queryParams?.range || '';
 
   if (!searchName && !timeRange) {
-    return;
+    return null;
   }
 
   const url = new URL(`${process.env.API_BASE_URL}${API_HISTORY_ENDPOINT}`);

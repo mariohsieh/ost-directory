@@ -44,7 +44,7 @@ async function SinglePledgeYearDetails({ params }: SinglePledgeYearParamsType) {
   }
 
   if (!pledgeYearData) {
-    return;
+    return null;
   }
 
   return (
