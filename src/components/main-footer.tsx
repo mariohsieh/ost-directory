@@ -1,6 +1,6 @@
 'use cache';
 
-async function Footer() {
+export default async function MainFooter() {
   const currentYear = new Date().getFullYear();
 
   return (
@@ -11,5 +11,3 @@ async function Footer() {
     </footer>
   );
 }
-
-export default Footer;
