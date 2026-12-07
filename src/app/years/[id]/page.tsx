@@ -1,4 +1,6 @@
 import { Suspense } from 'react';
+import Link from 'next/link';
+
 import { API_HISTORY_ENDPOINT } from '@/constants';
 import { PledgeClassType } from '@/types';
 import Loading from '@/app/loading';
@@ -48,9 +50,9 @@ async function SinglePledgeYearDetails({ params }: SinglePledgeYearParamsType) {
   }
 
   return (
-    <main className='min-h-screen bg-gray-900 flex flex-col'>
+    <main className='min-h-screen bg-gray-900 flex flex-col px-16 py-8'>
       <header className='flex flex-col items-center justify-center'>
-        <h1>{pledgeYearData.year}: {pledgeYearData.pledgeClass}</h1>
+        <h2>{pledgeYearData.year}: {pledgeYearData.pledgeClass}</h2>
       </header>
       <section>
         <ul>
@@ -58,7 +60,16 @@ async function SinglePledgeYearDetails({ params }: SinglePledgeYearParamsType) {
           <li>Name: { pledgeYearData.pledgeClass }</li>
           <li>President: { pledgeYearData.president }</li>
           <li>Pledge Mom: { pledgeYearData.pledgeMom }</li>
-          <li>Members: { pledgeYearData.members.map((item, index) => <div key={index}>{item.name}</div>) }
+          <li>Members:
+            {
+              pledgeYearData.members.map((item, index) =>
+                <div key={index}>
+                  <Link href={`/profile?name=${item.name}&year=${pledgeYearData.year}`}>
+                    {item.name}
+                  </Link>
+                </div>
+              )
+            }
           </li>
         </ul>
       </section>

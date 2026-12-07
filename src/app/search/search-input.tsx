@@ -98,7 +98,7 @@ function SearchInput() {
   return (
     <article className='flex flex-col items-center justify-between'>
       <header>
-        <h2 className='text-gray-400 tracking-widest'>MEMBER SEARCH</h2>
+        <h2 className='tracking-widest'>MEMBER SEARCH</h2>
       </header>
       <form action={handleSearch} className='flex flex-row items-center'>
         <section className='mr-3'>

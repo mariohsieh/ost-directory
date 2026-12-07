@@ -94,7 +94,7 @@ async function SearchResults({ searchParams }: SearchPageParamsType) {
 function SearchPage({ searchParams }: PageProps<'/search'>) {
   return (
     <Suspense fallback={<Loading></Loading>}>
-      <main className='min-h-screen flex-1 flex flex-col justify-start bg-gray-900 px-16'>
+      <main className='min-h-screen flex-1 flex flex-col justify-start bg-gray-900 px-16 py-8'>
         <SearchInput></SearchInput>
         <SearchResults searchParams={ searchParams }></SearchResults>
       </main>

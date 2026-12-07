@@ -58,9 +58,9 @@ async function AllPledgeYearsPage() {
   }
 
   return (
-    <main className='min-h-screen bg-gray-900 flex flex-col'>
+    <main className='min-h-screen bg-gray-900 flex flex-col px-16 py-8'>
       <header className='flex flex-col items-center justify-center'>
-        <h4>History</h4>
+        <h2>HISTORY</h2>
       </header>
       <section>
         { displayPledgeYears() }
