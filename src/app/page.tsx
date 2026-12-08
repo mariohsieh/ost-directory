@@ -1,8 +1,8 @@
 function Home() {
   return (
-    <main className='min-h-screen bg-gray-900 flex flex-col items-center justify-start'>
+    <main className='min-h-screen bg-gray-900 flex flex-col items-center justify-start px-16 py-8'>
       <header className='flex flex-col items-center justify-center'>
-        <h4>Welcome</h4>
+        <h2>WELCOME</h2>
       </header>
     </main>
   );

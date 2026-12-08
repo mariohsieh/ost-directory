@@ -1,36 +1,101 @@
-'use client';
+import { Suspense } from 'react';
 
-import { useEffect } from 'react';
+import { API_HISTORY_ENDPOINT } from '@/constants';
+import { PledgeClassType } from '@/types';
+import Loading from '@/app/loading';
 
-// interface ProfileProps {
-//   url: string;
-// }
+interface ProfileQueryType {
+  name?: string;
+  year?: string;
+}
 
-// export default function Profile({ url }: ProfileProps ) {
-export default function Profile() {
+interface ProfilePageParamsType {
+  searchParams?: Promise<ProfileQueryType>
+}
 
-  useEffect(() => {
-    async function getMembers() {
-      try {
-        const response = await fetch('/api/members');
-        const data = await response.json();
+interface MemberProfileType {
+  name: string;
+  year: string;
+  pledgeClass: string;
+  bigBro: string[];
+}
 
-        console.log('data', data);
+async function Profile({ searchParams }: ProfilePageParamsType) {
+  let profileParams;
 
-      } catch (err) {
-        console.log('err', err);
-      }
+  try {
+    profileParams = await searchParams;
+  } catch (err) {
+    console.log('profile params error', err);
+  }
+
+  const profileName = profileParams?.name || '';
+  const profileYear = profileParams?.year || '';
+
+  console.log('name and year', {
+    profileName,
+    profileYear
+  });
+
+  if (!profileName && !profileYear) {
+    return null;
+  }
+
+  const url = new URL(`${process.env.API_BASE_URL}${API_HISTORY_ENDPOINT}`);
+  url.searchParams.set('name', profileName);
+  url.searchParams.set('year', profileYear);
+
+  let memberProfile: MemberProfileType | undefined;
+
+  try {
+    const response = await fetch(url);
+    const pledgeClass: PledgeClassType[] = await response.json();
+
+    console.log('>>>>>>>>>>>>>>>>>>>>>>>> get pledge class info from name/year', {
+      method: 'GET',
+      url,
+      response: pledgeClass
+    });
+
+    const targetMember = pledgeClass?.[0]?.members?.find((member) => member.name === profileName);
+
+    if (targetMember) {
+      memberProfile = {
+        name: targetMember.name,
+        year: pledgeClass[0].year,
+        pledgeClass: pledgeClass[0].pledgeClass,
+        bigBro: targetMember.bigBro
+      };
     }
-    getMembers();
-  }, []);
+  } catch (err) {
+    console.log('err', err);
+  }
+
+  if (!memberProfile) {
+    return null;
+  }
 
   return (
-    <div className='flex flex-col'>
-      <header>
-        <h1>Profile Page</h1>
-      </header>
-      <main className='flex-1'>
-      </main>
-    </div>
+    <article>
+      <h4>Name: {memberProfile.name}</h4>
+      <h4>Year: {memberProfile.year}</h4>
+      <h4>Pledge Class: {memberProfile.pledgeClass}</h4>
+      <h4>Big bro(s): {memberProfile.bigBro?.join(', ')}</h4>
+    </article>
   );
 }
+
+function ProfilePage({ searchParams }: PageProps<'/profile'> ) {
+  return (
+    <Suspense fallback={<Loading></Loading>}>
+      <main className='min-h-screen flex-1 flex flex-col justify-start bg-gray-900 px-16'>
+        <header className='flex flex-col items-center justify-center'>
+          <h4>Profile</h4>
+        </header>
+        <Profile searchParams={ searchParams }></Profile>
+      </main>
+    </Suspense>
+  );
+}
+
+export default ProfilePage;

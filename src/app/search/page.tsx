@@ -1,4 +1,5 @@
 import { Suspense } from 'react';
+import Link from 'next/link';
 
 import { API_HISTORY_ENDPOINT } from '@/constants';
 import { PledgeClassType } from '@/types';
@@ -33,7 +34,7 @@ async function SearchResults({ searchParams }: SearchPageParamsType) {
   const timeRange = queryParams?.range || '';
 
   if (!searchName && !timeRange) {
-    return;
+    return null;
   }
 
   const url = new URL(`${process.env.API_BASE_URL}${API_HISTORY_ENDPOINT}`);
@@ -78,8 +79,10 @@ async function SearchResults({ searchParams }: SearchPageParamsType) {
         {
           combinedMembers.map((item: SearchResultDisplayType) =>
             <li className='w-48 m-4' key={`${item.name}-${item.pledgeClass}`}>
-              <h6>{item.name}</h6>
-              <p className='italic'>{`${item.year} ${item.pledgeClass}`}</p>
+              <Link href={`/profile?name=${item.name}&year=${item.year}`}>
+                <h6>{item.name}</h6>
+                <p className='italic'>{`${item.year} ${item.pledgeClass}`}</p>
+              </Link>
             </li>
           )
         }
@@ -91,7 +94,7 @@ async function SearchResults({ searchParams }: SearchPageParamsType) {
 function SearchPage({ searchParams }: PageProps<'/search'>) {
   return (
     <Suspense fallback={<Loading></Loading>}>
-      <main className='min-h-screen flex-1 flex flex-col justify-start bg-gray-900 px-16'>
+      <main className='min-h-screen flex-1 flex flex-col justify-start bg-gray-900 px-16 py-8'>
         <SearchInput></SearchInput>
         <SearchResults searchParams={ searchParams }></SearchResults>
       </main>
