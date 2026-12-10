@@ -70,7 +70,7 @@ async function getAllAncestors({ name, year, ancestors }: GetAllAncestorsRequest
       addMemberToFamilyTree({ member: newMember, familyTree: ancestors });
 
       await getAllAncestors({
-        name: newMember.bigBro.join('&'),
+        name: newMember.bigBro.join(','),
         year: newMember.year,
         ancestors
       });
