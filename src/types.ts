@@ -24,3 +24,7 @@ export interface ProjectionFilterType {
     [key: string]: number;
   }
 }
+
+export interface FamilyTreeResponseType {
+  [key: string]: MemberProfileType[];
+}
