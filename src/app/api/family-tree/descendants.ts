@@ -1,7 +1,11 @@
 import mongodb from '@/lib/mongo-db';
 import { OST_COLLECTION } from '@/constants';
 import {
-  MemberProfileType,
+  addMemberToFamilyTree,
+  getNewYear
+} from './utilities';
+import {
+  FamilyTreeResponseType,
   PledgeClassType,
   PledgeClassMemberType,
   ProjectionFilterType
@@ -10,19 +14,10 @@ import {
 interface GetAllDescendantsRequestType {
   name: string;
   year: string;
-  descendants: AllDescendantsResponseType;
+  descendants: FamilyTreeResponseType;
 }
 
-interface AllDescendantsResponseType {
-  [key: string]: MemberProfileType[];
-}
-
-interface addMemberToFamilyTreeRequestType {
-  member: MemberProfileType;
-  familyTree: AllDescendantsResponseType;
-}
-
-async function getAllDescendants({ name, year, descendants }: GetAllDescendantsRequestType): Promise<AllDescendantsResponseType> {
+async function getAllDescendants({ name, year, descendants }: GetAllDescendantsRequestType): Promise<FamilyTreeResponseType> {
   const queryFilter = {
     'members.bigBro': {
       $regex: new RegExp(`^.*${name}.*$`, 'i')
@@ -38,15 +33,6 @@ async function getAllDescendants({ name, year, descendants }: GetAllDescendantsR
       _id: 0
     }
   };
-
-
-  console.log('>>>>>>>>>>>>>>>>>>>>>> getAllDescendants: search params', {
-    name,
-    year,
-    queryFilter,
-    projectionFilter
-  });
-
 
   let response;
 
@@ -67,13 +53,6 @@ async function getAllDescendants({ name, year, descendants }: GetAllDescendantsR
     return descendants;
   }
 
-
-  console.log('');
-  console.log('>>>>>>>>>>>>>>>>>>>>>>>>>> getAllDescendants: mongodb response');
-  console.log(JSON.stringify(response));
-  console.log('');
-
-
   await Promise.allSettled(response.map(async (pledgeClass: PledgeClassType) => {
     // filter members to only those match name
     // loop through array to add to family tree
@@ -88,13 +67,6 @@ async function getAllDescendants({ name, year, descendants }: GetAllDescendantsR
         bigBro: member?.bigBro || []
       };
 
-
-      console.log('');
-      console.log('>>>>>>>>>>>>>>>>>>>>>>>>>> getAllDescendants: newMember');
-      console.log(JSON.stringify(newMember));
-      console.log('');
-
-
       addMemberToFamilyTree({ member: newMember, familyTree: descendants });
 
       await getAllDescendants({
@@ -105,35 +77,12 @@ async function getAllDescendants({ name, year, descendants }: GetAllDescendantsR
     }));
   }));
 
+  console.log('');
+  console.log('>>>>>>>>>>>>>>>>>>>>>>>>>> getAllDescendants: descendants');
+  console.log(JSON.stringify(descendants));
+  console.log('');
+
   return descendants;
-}
-
-//////////////////////////////
-// helper functions
-//////////////////////////////
-function getNewYear(year: string, newYear: number): string {
-  return (parseInt(year, 10) + newYear).toString();
-}
-
-function addMemberToFamilyTree({ member, familyTree }: addMemberToFamilyTreeRequestType) {
-  const yearExists = !!familyTree[member.year];
-
-  if (!yearExists) {
-    familyTree[member.year] = [member];
-    return;
-  }
-
-  const memberExists = familyTree[member.year].find((item: MemberProfileType) => JSON.stringify(item) === JSON.stringify(member));
-
-  if (!memberExists) {
-    familyTree[member.year].push(member);
-  }
-
-
-  console.log('');
-  console.log('>>>>>>>>>>>>>>>>>>>>>>>>>> addMemberToFamilyTree: familyTree');
-  console.log(JSON.stringify(familyTree));
-  console.log('');
 }
 
 export {

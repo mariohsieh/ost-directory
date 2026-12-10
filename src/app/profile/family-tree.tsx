@@ -8,6 +8,9 @@ interface FamilyTreePropsType {
 }
 
 interface FamilyTreeType {
+  ancestors: {
+    [key: string]: MemberProfileType[];
+  },
   descendants: {
     [key: string]: MemberProfileType[];
   }
@@ -20,7 +23,8 @@ async function FamilyTree({ name, year, bigBro }: FamilyTreePropsType) {
   url.searchParams.set('bigBro', bigBro.join(','));
 
 
-  console.log('family tree GET url', url);
+  console.log('>>>>>>>>>>>>>>>>>>>>> family tree GET url', url);
+
 
   let familyTree: FamilyTreeType | undefined;
 
@@ -47,6 +51,16 @@ async function FamilyTree({ name, year, bigBro }: FamilyTreePropsType) {
     <article>
       <h6>family tree</h6>
       <ul>
+        {
+          Object.entries(familyTree.ancestors).map(([year, members]) => (
+            <li key={year}>
+              {year}: {members.map((member) => <div key={member.name}>{member.name}</div>)}
+            </li>
+          ))
+        }
+        <li>
+          {year}: <div>{name}</div>
+        </li>
         {
           Object.entries(familyTree.descendants).map(([year, members]) => (
             <li key={year}>
