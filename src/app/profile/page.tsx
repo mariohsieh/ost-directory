@@ -33,7 +33,7 @@ async function Profile({ searchParams }: ProfilePageParamsType) {
   const profileName = profileParams?.name || '';
   const profileYear = profileParams?.year || '';
 
-  console.log('name and year', {
+  console.log('/profile: search params name and year', {
     profileName,
     profileYear
   });
@@ -44,7 +44,7 @@ async function Profile({ searchParams }: ProfilePageParamsType) {
 
   const url = new URL(`${process.env.API_BASE_URL}${API_HISTORY_ENDPOINT}`);
   url.searchParams.set('name', profileName);
-  url.searchParams.set('year', profileYear);
+  url.searchParams.set('range', profileYear);
 
   let memberProfile: MemberProfileType | undefined;
 

@@ -27,10 +27,14 @@ async function FamilyTree({ name, year, bigBro }: FamilyTreePropsType) {
   try {
     const response = await fetch(url);
     familyTree = await response.json();
+
+
     console.log('>>>>>>>>>>>>>>>> get family tree response', {
       url,
       familyTree
     });
+
+
   } catch (err) {
     console.log('error', err);
   }
@@ -41,9 +45,16 @@ async function FamilyTree({ name, year, bigBro }: FamilyTreePropsType) {
 
   return (
     <article>
-      <h6>name: {name}</h6>
-      <h6>year: {year}</h6>
-      <h6>big bro(s): {bigBro.join(', ')}</h6>
+      <h6>family tree</h6>
+      <ul>
+        {
+          Object.entries(familyTree.descendants).map(([year, members]) => (
+            <li key={year}>
+              {year}: {members.map((member) => <div key={member.name}>{member.name}</div>)}
+            </li>
+          ))
+        }
+      </ul>
     </article>
   );
 }

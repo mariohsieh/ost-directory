@@ -74,30 +74,35 @@ async function getAllDescendants({ name, year, descendants }: GetAllDescendantsR
   console.log('');
 
 
-  await Promise.allSettled(response.map(async (item: PledgeClassType) => {
-    const targetMember = item.members.find((item: PledgeClassMemberType) => item.bigBro.includes(name));
+  await Promise.allSettled(response.map(async (pledgeClass: PledgeClassType) => {
+    // filter members to only those match name
+    // loop through array to add to family tree
+    // recurse same function with direct descendant
+    const filteredMembers = pledgeClass.members.filter((member: PledgeClassMemberType) => member.bigBro.includes(name));
 
-    const newMember = {
-      name: targetMember?.name || '',
-      year: item.year,
-      pledgeClass: item.pledgeClass,
-      bigBro: targetMember?.bigBro || []
-    };
-
-
-    console.log('');
-    console.log('>>>>>>>>>>>>>>>>>>>>>>>>>> getAllDescendants: newMember');
-    console.log(JSON.stringify(newMember));
-    console.log('');
+    await Promise.allSettled(filteredMembers.map(async (member: PledgeClassMemberType) => {
+      const newMember = {
+        name: member?.name || '',
+        year: pledgeClass.year,
+        pledgeClass: pledgeClass.pledgeClass,
+        bigBro: member?.bigBro || []
+      };
 
 
-    addMemberToFamilyTree({ member: newMember, familyTree: descendants });
+      console.log('');
+      console.log('>>>>>>>>>>>>>>>>>>>>>>>>>> getAllDescendants: newMember');
+      console.log(JSON.stringify(newMember));
+      console.log('');
 
-    await getAllDescendants({
-      name: newMember.name,
-      year: newMember.year,
-      descendants
-    });
+
+      addMemberToFamilyTree({ member: newMember, familyTree: descendants });
+
+      await getAllDescendants({
+        name: newMember.name,
+        year: newMember.year,
+        descendants
+      });
+    }));
   }));
 
   return descendants;
@@ -118,10 +123,7 @@ function addMemberToFamilyTree({ member, familyTree }: addMemberToFamilyTreeRequ
     return;
   }
 
-  // const memberExists = doesMemberExist(member, familyTree[member.year]);
-  const memberExists = familyTree[member.year].find((item: MemberProfileType) => item === member);
-
-  // return !!_.find(familyTree, (fam) => JSON.stringify(fam) === JSON.stringify(member));
+  const memberExists = familyTree[member.year].find((item: MemberProfileType) => JSON.stringify(item) === JSON.stringify(member));
 
   if (!memberExists) {
     familyTree[member.year].push(member);
