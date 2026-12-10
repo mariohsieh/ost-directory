@@ -8,7 +8,9 @@ interface FamilyTreePropsType {
 }
 
 interface FamilyTreeType {
-  directDescendants: MemberProfileType[]
+  descendants: {
+    [key: string]: MemberProfileType[];
+  }
 }
 
 async function FamilyTree({ name, year, bigBro }: FamilyTreePropsType) {
@@ -42,9 +44,6 @@ async function FamilyTree({ name, year, bigBro }: FamilyTreePropsType) {
       <h6>name: {name}</h6>
       <h6>year: {year}</h6>
       <h6>big bro(s): {bigBro.join(', ')}</h6>
-      <h6>
-        lil bro(s): {familyTree.directDescendants.join(', ')}
-      </h6>
     </article>
   );
 }

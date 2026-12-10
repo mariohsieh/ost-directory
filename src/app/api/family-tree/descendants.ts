@@ -2,38 +2,35 @@ import mongodb from '@/lib/mongo-db';
 import { OST_COLLECTION } from '@/constants';
 import {
   MemberProfileType,
+  PledgeClassType,
   PledgeClassMemberType,
   ProjectionFilterType
 } from '@/types';
 
-interface GetLilBroParamType {
+interface GetAllDescendantsRequestType {
   name: string;
   year: string;
-  directDescendants: MemberProfileType[];
-  counter: number;
+  descendants: AllDescendantsResponseType;
 }
 
-interface HistoryGetResponseType {
-  pledgeClass: string,
-  president?: string,
-  pledgeMom?: string,
-  year: string,
-  members: PledgeClassMemberType[]
+interface AllDescendantsResponseType {
+  [key: string]: MemberProfileType[];
 }
 
-// move to a utily file????
-function getNextYear(year: string): string {
-  return (parseInt(year, 10) + 1).toString();
+interface addMemberToFamilyTreeRequestType {
+  member: MemberProfileType;
+  familyTree: AllDescendantsResponseType;
 }
 
-async function getDirectDescendants({ name, year, directDescendants, counter }: GetLilBroParamType): Promise<MemberProfileType[]> {
-  // steps to find lil bro
-  // scan subsequent pledge classes for match between name and bigBro's name
+async function getAllDescendants({ name, year, descendants }: GetAllDescendantsRequestType): Promise<AllDescendantsResponseType> {
   const queryFilter = {
     'members.bigBro': {
       $regex: new RegExp(`^.*${name}.*$`, 'i')
     },
-    year: getNextYear(year)
+    year: {
+      $gte: getNewYear(year, 1),
+      $lte: getNewYear(year, 5)
+    }
   };
 
   const projectionFilter: ProjectionFilterType = {
@@ -43,61 +40,100 @@ async function getDirectDescendants({ name, year, directDescendants, counter }: 
   };
 
 
-  console.log('>>>>>>>>>>>>>>>>>>>>>> getDirectDescendants: search params', {
+  console.log('>>>>>>>>>>>>>>>>>>>>>> getAllDescendants: search params', {
     name,
     year,
-    directDescendants,
-    counter,
     queryFilter,
     projectionFilter
   });
 
 
+  let response;
+
   try {
     const database = await mongodb();
 
-    const response: HistoryGetResponseType[] = await database
+    response = await database
       .collection(OST_COLLECTION)
       .find(queryFilter, projectionFilter)
       .sort()
       .toArray();
-
-
-    console.log('>>>>>>>>>>>>>>>>>>>>>>>>>> api-family-tree: mongodb response', JSON.stringify(response));
-
-    const targetMember = response[0].members.find((item) => item.bigBro.includes(name));
-
-
-    console.log('>>>>>>>>>>>>>>>>>>>>>>>>>> api-family-tree: target member', JSON.stringify(targetMember));
-
-
-    if (targetMember) {
-      directDescendants.push({
-        name: targetMember.name,
-        year: response[0].year,
-        pledgeClass: response[0].pledgeClass,
-        bigBro: targetMember.bigBro
-      });
-    }
   } catch (err) {
     console.log('\x1b[31m%s\x1b[0m', `error reading from ost database, ${err}`);
+    throw err;
   }
 
-  // iterate through this again
-  if (counter > 0) {
-    return getDirectDescendants({
-      name,
-      year: getNextYear(year),
-      directDescendants,
-      counter: --counter
+  if (!response.length) {
+    return descendants;
+  }
+
+
+  console.log('');
+  console.log('>>>>>>>>>>>>>>>>>>>>>>>>>> getAllDescendants: mongodb response');
+  console.log(JSON.stringify(response));
+  console.log('');
+
+
+  await Promise.allSettled(response.map(async (item: PledgeClassType) => {
+    const targetMember = item.members.find((item: PledgeClassMemberType) => item.bigBro.includes(name));
+
+    const newMember = {
+      name: targetMember?.name || '',
+      year: item.year,
+      pledgeClass: item.pledgeClass,
+      bigBro: targetMember?.bigBro || []
+    };
+
+
+    console.log('');
+    console.log('>>>>>>>>>>>>>>>>>>>>>>>>>> getAllDescendants: newMember');
+    console.log(JSON.stringify(newMember));
+    console.log('');
+
+
+    addMemberToFamilyTree({ member: newMember, familyTree: descendants });
+
+    await getAllDescendants({
+      name: newMember.name,
+      year: newMember.year,
+      descendants
     });
+  }));
+
+  return descendants;
+}
+
+//////////////////////////////
+// helper functions
+//////////////////////////////
+function getNewYear(year: string, newYear: number): string {
+  return (parseInt(year, 10) + newYear).toString();
+}
+
+function addMemberToFamilyTree({ member, familyTree }: addMemberToFamilyTreeRequestType) {
+  const yearExists = !!familyTree[member.year];
+
+  if (!yearExists) {
+    familyTree[member.year] = [member];
+    return;
   }
 
-  console.log('>>>>>>>>>>>>>>>>>>>>> getDirectDescendants response', directDescendants);
+  // const memberExists = doesMemberExist(member, familyTree[member.year]);
+  const memberExists = familyTree[member.year].find((item: MemberProfileType) => item === member);
 
-  return directDescendants;
+  // return !!_.find(familyTree, (fam) => JSON.stringify(fam) === JSON.stringify(member));
+
+  if (!memberExists) {
+    familyTree[member.year].push(member);
+  }
+
+
+  console.log('');
+  console.log('>>>>>>>>>>>>>>>>>>>>>>>>>> addMemberToFamilyTree: familyTree');
+  console.log(JSON.stringify(familyTree));
+  console.log('');
 }
 
 export {
-  getDirectDescendants
+  getAllDescendants
 };

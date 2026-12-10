@@ -1,10 +1,10 @@
 import 'server-only';
 
 import { NextRequest, NextResponse } from 'next/server';
-import mongodb from '@/lib/mongo-db';
-import { OST_COLLECTION } from '@/constants';
-import { PledgeClassMemberType } from '@/types';
-import { getDirectDescendants } from './descendants';
+
+import {
+  getAllDescendants
+} from './descendants';
 
 export async function GET(request: NextRequest): Promise<NextResponse> {
   const searchParams = request?.nextUrl?.searchParams;
@@ -29,24 +29,28 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     );
   }
 
-  let result;
+  let descendants;
 
   try {
-    result = await getDirectDescendants({
+    descendants = await getAllDescendants({
       name,
       year,
-      directDescendants: [],
-      counter: 5
+      descendants: {}
     });
   } catch (err) {
-    console.log('getLilBro error', err);
+    console.log('getAllDescendants error', err);
   }
 
   const familyTreeResponse = {
-    directDescendants: result?.map((item) => item.name)
+    // directDescendants: result?.map((item) => item.name)
+    descendants
   };
 
-  console.log('>>>>>>>>>>>>>>>>>>>>> api /family-tree result', familyTreeResponse);
+
+  console.log('');
+  console.log('>>>>>>>>>>>>>>>>>>>>> api /family-tree result');
+  console.log(JSON.stringify(familyTreeResponse));
+  console.log('');
 
 
   return NextResponse.json(familyTreeResponse);
