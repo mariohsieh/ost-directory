@@ -3,6 +3,7 @@ import { Suspense } from 'react';
 import { API_HISTORY_ENDPOINT } from '@/constants';
 import { PledgeClassType } from '@/types';
 import Loading from '@/app/loading';
+import FamilyTree from './family-tree';
 
 interface ProfileQueryType {
   name?: string;
@@ -76,12 +77,15 @@ async function Profile({ searchParams }: ProfilePageParamsType) {
   }
 
   return (
-    <article>
-      <h4>Name: {memberProfile.name}</h4>
-      <h4>Year: {memberProfile.year}</h4>
-      <h4>Pledge Class: {memberProfile.pledgeClass}</h4>
-      <h4>Big bro(s): {memberProfile.bigBro?.join(', ')}</h4>
-    </article>
+    <>
+      <article>
+        <h4>Name: {memberProfile.name}</h4>
+        <h4>Year: {memberProfile.year}</h4>
+        <h4>Pledge Class: {memberProfile.pledgeClass}</h4>
+        <h4>Big bro(s): {memberProfile.bigBro?.join(', ')}</h4>
+      </article>
+      <FamilyTree name={memberProfile.name} year={memberProfile.year} bigBro={memberProfile.bigBro}></FamilyTree>
+    </>
   );
 }
 
